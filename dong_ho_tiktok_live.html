@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Đồng hồ TikTok LIVE</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; width: 100%; height: 100%;
+    overflow: hidden; background: transparent;
+    font-family: Arial, Helvetica, sans-serif;
+  }
+  body { display: flex; align-items: center; justify-content: center; }
+  .clock {
+    display: inline-flex; flex-direction: column; align-items: center;
+    padding: 13px 24px 11px;
+    color: #fff;
+    background: rgba(12, 18, 28, .78);
+    border: 1px solid rgba(255,255,255,.22);
+    border-radius: 16px;
+    text-shadow: 0 2px 8px rgba(0,0,0,.45);
+    box-shadow: 0 5px 20px rgba(0,0,0,.22);
+    min-width: 220px;
+  }
+  .label {
+    font-size: 12px; font-weight: 700; letter-spacing: 2px;
+    color: #8dd9ff; margin-bottom: 3px;
+  }
+  #time {
+    font-size: 48px; line-height: 1.08; font-weight: 800;
+    font-variant-numeric: tabular-nums; letter-spacing: 1px;
+  }
+  #date { margin-top: 5px; font-size: 12px; color: #d8e2ec; }
+  body.compact .clock { padding: 8px 16px; min-width: 0; border-radius: 10px; }
+  body.compact .label, body.compact #date { display: none; }
+  body.compact #time { font-size: 42px; }
+</style>
+</head>
+<body>
+  <div class="clock">
+    <div class="label">THỜI GIAN HIỆN TẠI</div>
+    <div id="time">00:00</div>
+    <div id="date"></div>
+  </div>
+<script>
+  const params = new URLSearchParams(location.search);
+  const showSeconds = params.get('seconds') === '1';
+  const showDate = params.get('date') !== '0';
+  if (params.get('compact') === '1') document.body.classList.add('compact');
+  if (!showDate) document.getElementById('date').style.display = 'none';
+
+  function updateClock() {
+    const now = new Date();
+    const options = { timeZone: 'Asia/Ho_Chi_Minh', hour: '2-digit', minute: '2-digit', hour12: false };
+    let time = new Intl.DateTimeFormat('vi-VN', options).format(now);
+    if (showSeconds) {
+      time = new Intl.DateTimeFormat('vi-VN', {
+        timeZone: 'Asia/Ho_Chi_Minh', hour: '2-digit', minute: '2-digit',
+        second: '2-digit', hour12: false
+      }).format(now);
+    }
+    document.getElementById('time').textContent = time;
+    if (showDate) {
+      document.getElementById('date').textContent =
+        new Intl.DateTimeFormat('vi-VN', {
+          timeZone: 'Asia/Ho_Chi_Minh', weekday: 'long',
+          day: '2-digit', month: '2-digit', year: 'numeric'
+        }).format(now);
+    }
+  }
+  updateClock();
+  setInterval(updateClock, 250);
+</script>
+</body>
+</html>
